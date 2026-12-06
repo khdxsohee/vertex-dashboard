@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vertex CRM - Dashboard</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Data Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* CSS Variables for consistent theming */
+        :root {
+            --bg-color: #F4F7F9;
+            --card-bg: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --primary-blue: #3B82F6;
+            --primary-navy: #1E293B;
+            --accent-teal: #14B8A6;
+            --accent-red: #F87171;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background-color: var(--primary-navy);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-subtext {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-top: -2px;
+        }
+
+        nav {
+            display: flex;
+            gap: 32px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        nav a.active, nav a:hover {
+            color: var(--primary-navy);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-navy);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #0F172A;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .kpi-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-trend {
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trend-up { color: #10B981; }
+        .trend-down { color: var(--accent-red); }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* Chart Cards */
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* Donut Chart Specific */
+        .donut-container {
+            height: 280px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .donut-center-text {
+            position: absolute;
+            text-align: center;
+        }
+
+        .donut-center-text h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .donut-center-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Bottom Section Grid */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 24px;
+        }
+
+        /* Table Styles */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 12px 24px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background-color: #F8FAFC;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 16px 24px;
+            font-size: 14px;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: #F8FAFC;
+        }
+
+        .company-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .company-logo {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-won { background: #D1FAE5; color: #065F46; }
+        .status-nego { background: #DBEAFE; color: #1E40AF; }
+        .status-prospect { background: #FEF3C7; color: #92400E; }
+        .status-sent { background: #E0E7FF; color: #3730A3; }
+
+        /* Funnel Chart */
+        .funnel-container {
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 10px;
+        }
+
+        .funnel-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .funnel-label {
+            width: 80px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .funnel-bar-wrapper {
+            flex: 1;
+            background: #F1F5F9;
+            height: 32px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .funnel-bar {
+            height: 100%;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            padding-left: 12px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            transition: width 1s ease-in-out;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .main-grid, .bottom-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+            header { flex-direction: column; gap: 16px; align-items: flex-start; }
+            nav { width: 100%; justify-content: space-between; }
+            .header-actions { width: 100%; justify-content: flex-end; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">V</div>
+            <div>
+                <div class="logo-text">Vertex CRM</div>
+                <span class="logo-subtext">powered by DataFlow</span>
+            </div>
+        </div>
+        <nav>
+            <a href="#" class="active">Overview</a>
+            <a href="#">Contacts</a>
+            <a href="#">Deals</a>
+            <a href="#">Analytics</a>
+        </nav>
+        <div class="header-actions">
+            <button class="search-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Search
+            </button>
+            <button class="btn-primary">+ Add Deal</button>
+        </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Revenue</div>
+            <div class="kpi-value">$4.8M</div>
+            <div class="kpi-trend trend-up">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                +12.5% vs last year
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Win Rate</div>
+            <div class="kpi-value">18.4%</div>
+            <div class="kpi-trend trend-up">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                +2.1% vs last month
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Active Deals</div>
+            <div class="kpi-value">1,240</div>
+            <div class="kpi-trend trend-down">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+                -1.2% vs last month
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Avg. Sales Cycle</div>
+            <div class="kpi-value">28 Days</div>
+            <div class="kpi-trend trend-up">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                -3 days faster
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Section: Charts -->
+    <div class="main-grid">
+        <!-- Line Chart -->
+        <div class="chart-card">
+            <div class="card-header">
+                <h2 class="card-title">Revenue vs. Target</h2>
+                <select style="padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-muted); font-size: 13px; background: #fff; outline: none;">
+                    <option>Last 6 Months</option>
+                    <option>Last 12 Months</option>
+                </select>
+            </div>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Donut Chart -->
+        <div class="chart-card">
+            <div class="card-header">
+                <h2 class="card-title">Pipeline Breakdown</h2>
+            </div>
+            <div class="donut-container" style="position: relative;">
+                <canvas id="pipelineChart"></canvas>
+                <div class="donut-center-text">
+                    <h3>$12.4M</h3>
+                    <p>Total Pipeline</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Section: Table & Funnel -->
+    <div class="bottom-grid">
+        <!-- Recent Deals Table -->
+        <div class="table-card">
+            <div class="table-header">
+                <h2 class="card-title">Recent Deals</h2>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Deal Name</th>
+                        <th>Company</th>
+                        <th>Stage</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Enterprise License</td>
+                        <td>
+                            <div class="company-cell">
+                                <div class="company-logo">AC</div> Acme Corp
+                            </div>
+                        </td>
+                        <td><span class="status-badge status-nego">Negotiation</span></td>
+                        <td>$45,000</td>
+                    </tr>
+                    <tr>
+                        <td>Annual Renewal</td>
+                        <td>
+                            <div class="company-cell">
+                                <div class="company-logo">GL</div> Globex
+                            </div>
+                        </td>
+                        <td><span class="status-badge status-sent">Contract Sent</span></td>
+                        <td>$12,500</td>
+                    </tr>
+                    <tr>
+                        <td>Software Upgrade</td>
+                        <td>
+                            <div class="company-cell">
+                                <div class="company-logo">IN</div> Initech
+                            </div>
+                        </td>
+                        <td><span class="status-badge status-prospect">Prospecting</span></td>
+                        <td>$8,000</td>
+                    </tr>
+                    <tr>
+                        <td>Platform Migration</td>
+                        <td>
+                            <div class="company-cell">
+                                <div class="company-logo">HM</div> Hooli
+                            </div>
+                        </td>
+                        <td><span class="status-badge status-won">Closed Won</span></td>
+                        <td>$120,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Conversion Funnel -->
+        <div class="chart-card">
+            <div class="card-header">
+                <h2 class="card-title">Conversion Funnel</h2>
+            </div>
+            <div class="funnel-container">
+                <div class="funnel-row">
+                    <div class="funnel-label">Leads</div>
+                    <div class="funnel-bar-wrapper">
+                        <div class="funnel-bar" style="width: 100%; background-color: #3B82F6;">12,000</div>
+                    </div>
+                </div>
+                <div class="funnel-row">
+                    <div class="funnel-label">Qualified</div>
+                    <div class="funnel-bar-wrapper">
+                        <div class="funnel-bar" style="width: 60%; background-color: #2563EB;">4,500</div>
+                    </div>
+                </div>
+                <div class="funnel-row">
+                    <div class="funnel-label">Proposal</div>
+                    <div class="funnel-bar-wrapper">
+                        <div class="funnel-bar" style="width: 35%; background-color: #1D4ED8;">1,800</div>
+                    </div>
+                </div>
+                <div class="funnel-row">
+                    <div class="funnel-label">Won</div>
+                    <div class="funnel-bar-wrapper">
+                        <div class="funnel-bar" style="width: 15%; background-color: #1E293B;">640</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Charts -->
+<script>
+    // Chart Global Defaults
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#64748B';
+    Chart.defaults.scale.grid.color = '#F1F5F9';
+
+    // 1. Revenue Line Chart
+    const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctxRevenue, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [
+                {
+                    label: 'Actual Revenue',
+                    data: [420000, 480000, 460000, 590000, 620000, 750000],
+                    borderColor: '#1E293B',
+                    backgroundColor: 'rgba(30, 41, 59, 0.05)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#1E293B',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.3
+                },
+                {
+                    label: 'Target Revenue',
+                    data: [450000, 450000, 500000, 550000, 600000, 650000],
+                    borderColor: '#94A3B8',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    align: 'end',
+                    labels: { usePointStyle: true, boxWidth: 8, padding: 20 }
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    backgroundColor: '#1E293B',
+                    padding: 12,
+                    cornerRadius: 8,
+                    titleFont: { size: 13, weight: '600' },
+                    bodyFont: { size: 13 },
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) { label += ': '; }
+                            if (context.parsed.y !== null) {
+                                label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumSignificantDigits: 3 }).format(context.parsed.y);
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value / 1000 + 'k';
+                        }
+                    }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // 2. Pipeline Donut Chart
+    const ctxPipeline = document.getElementById('pipelineChart').getContext('2d');
+    new Chart(ctxPipeline, {
+        type: 'doughnut',
+        data: {
+            labels: ['Prospecting', 'Negotiation', 'Closing', 'Closed Won'],
+            datasets: [{
+                data: [35, 25, 20, 20],
+                backgroundColor: [
+                    '#3B82F6',
+                    '#14B8A6',
+                    '#1E293B',
+                    '#E2E8F0'
+                ],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, boxWidth: 8, padding: 20 }
+                },
+                tooltip: {
+                    backgroundColor: '#1E293B',
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            return ' ' + context.label + ': ' + context.parsed + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
